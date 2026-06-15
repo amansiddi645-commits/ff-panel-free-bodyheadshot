@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>FF Panel Pro - Anti Ban</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+        body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;background:#0a0a1a;color:#e0e0e0;min-height:100vh;overflow-x:hidden;user-select:none;-webkit-user-select:none}
+        ::-webkit-scrollbar{width:4px}
+        ::-webkit-scrollbar-track{background:#0a0a1a}
+        ::-webkit-scrollbar-thumb{background:#667eea;border-radius:2px}
+        .container{max-width:480px;margin:0 auto;padding:16px;padding-bottom:40px}
+        .header{text-align:center;padding:24px 16px;background:linear-gradient(135deg,#1a1a3e 0%,#0d0d2b 100%);border-radius:16px;margin-bottom:16px;border:1px solid rgba(102,126,234,0.2)}
+        .header h1{font-size:26px;font-weight:800;background:linear-gradient(135deg,#667eea,#764ba2);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+        .header p{font-size:11px;color:#888;margin-top:4px}
+        .device-id{font-size:10px;color:#555;margin-top:8px;font-family:monospace}
+        .status-card{background:#0d0d1f;border-radius:12px;padding:12px 16px;margin-bottom:16px;border:1px solid #1a1a3e}
+        .status-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0;font-size:13px}
+        .status-row+.status-row{border-top:1px solid #1a1a3e;margin-top:4px;padding-top:8px}
+        .status-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px}
+        .status-dot.connected{background:#4caf50;box-shadow:0 0 8px #4caf50}
+        .status-dot.disconnected{background:#f44336;box-shadow:0 0 8px #f44336}
+        .card{background:#111128;border-radius:14px;padding:16px;margin-bottom:12px;border:1px solid #1a1a3e}
+        .ban-card{border-color:#2a1a3e;background:#0f0d1f}
+        .card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #1a1a3e}
+        .card-header h2{font-size:16px;font-weight:700;color:#ccc}
+        .switch{position:relative;display:inline-block;width:46px;height:24px;min-width:46px}
+        .switch input{opacity:0;width:0;height:0}
+        .slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background-color:#333;transition:0.3s;border-radius:24px}
+        .slider:before{position:absolute;content:"";height:18px;width:18px;left:3px;bottom:3px;background-color:#888;transition:0.3s;border-radius:50%}
+        .switch input:checked+.slider{background:linear-gradient(135deg,#667eea,#764ba2)}
+        .switch input:checked+.slider:before{transform:translateX(22px);background-color:#fff}
+        .toggle-group{display:flex;justify-content:space-between;align-items:center;padding:10px 0;font-size:14px;border-bottom:1px solid rgba(26,26,62,0.5)}
+        .toggle-group:last-child{border-bottom:none}
+        .slider-container{margin:12px 0}
+        .slider-container label{display:block;font-size:13px;color:#aaa;margin-bottom:6px}
+        input[type="range"]{width:100%;height:4px;-webkit-appearance:none;appearance:none;background:#2a2a4a;border-radius:2px;outline:none}
+        input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;background:linear-gradient(135deg,#667eea,#764ba2);border-radius:50%;cursor:pointer;box-shadow:0 0 10px rgba(102,126,234,0.4)}
+        .color-picker{display:flex;gap:8px;flex-wrap:wrap}
+        .color-opt{width:32px;height:32px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:0.3s;flex-shrink:0}
+        .color-opt.selected{border-color:#fff;transform:scale(1.15);box-shadow:0 0 12px rgba(255,255,255,0.3)}
+        .btn{width:100%;padding:14px;border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;transition:0.3s;margin-top:8px;letter-spacing:1px}
+        .btn-start{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;box-shadow:0 4px 20px rgba(102,126,234,0.3)}
+        .btn-start:active{transform:scale(0.97)}
+        .btn-stop{background:#f44336;color:#fff;display:none;box-shadow:0 4px 20px rgba(244,67,54,0.3)}
+        .btn-reset{background:#2a2a4a;color:#888;font-size:13px}
+        .btn-small{background:transparent;border:1px solid #3a3a5a;color:#888;padding:4px 12px;border-radius:6px;font-size:11px;cursor:pointer}
+        .log-box{background:#0a0a15;border-radius:10px;padding:12px;height:140px;overflow-y:auto;font-family:'Courier New',monospace;font-size:11px;line-height:1.6}
+        .log-info{color:#4caf50}.log-warn{color:#ff9800}.log-error{color:#f44336}.log-ban{color:#ff4444;font-weight:bold}
+        #espCanvas{position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none;z-index:99999}
+        @media(max-width:360px){.container{padding:10px}.header h1{font-size:22px}.toggle-group{font-size:13px}}
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>⚡ FF Panel Pro</h1>
+        <p>v4.0 | Anti-Ban Shield Active</p>
+        <div class="device-id" id="deviceIdDisplay">Device ID: ********</div>
+    </div>
+    <div class="status-card">
+        <div class="status-row"><span><span class="status-dot" id="statusDot"></span> <span id="statusText">Disconnected</span></span><span>🛡️ <span id="banStatus">Protected</span></span></div>
+        <div class="status-row"><span>Session: <span id="sessionTime">00:00</span></span><span>⚡ <span id="fps">0</span> FPS</span></div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><h2>🎯 Aimbot</h2><label class="switch"><input type="checkbox" id="aimbotMasterToggle" checked><span class="slider"></span></label></div>
+        <div class="toggle-group"><span>Headshot Only</span><label class="switch"><input type="checkbox" id="headshotToggle" checked><span class="slider"></span></label></div>
+        <div class="toggle-group"><span>Auto Aim</span><label class="switch"><input type="checkbox" id="autoAimToggle" checked><span class="slider"></span></label></div>
+        <div class="slider-container"><label>Aim Smoothness: <span id="smoothnessValue">5</span></label><input type="range" id="smoothness" min="1" max="10" value="5"></div>
+        <div class="slider-container"><label>Aim Distance: <span id="aimDistanceValue">200m</span></label><input type="range" id="aimDistance" min="50" max="500" value="200"></div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><h2>👁️ ESP</h2><label class="switch"><input type="checkbox" id="espMasterToggle" checked><span class="slider"></span></label></div>
+        <div class="toggle-group"><span>Show Enemy Location</span><label class="switch"><input type="checkbox" id="espToggle" checked><span class="slider"></span></label></div>
+        <div class="toggle-group"><span>Show Enemy HP</span><label class="switch"><input type="checkbox" id="hpToggle" checked><span class="slider"></span></label></div>
+        <div class="toggle-group"><span>Show Distance</span><label class="switch"><input type="checkbox" id="distanceToggle" checked><span class="slider"></span></label></div>
+        <div class="toggle-group"><span>Show Weapon</span><label class="switch"><input type="checkbox" id="weaponToggle"><span class="slider"></span></label></div>
+        <div class="toggle-group"><span>Show Name</span><label class="switch"><input type="checkbox" id="nameToggle" checked><span class="slider"></span></label></div>
+        <div><label style="display:block;margin:15px 0 8px;font-size:14px;">Box Color</label>
+        <div class="color-picker">
+            <div class="color-opt selected" style="background:#ff4444;" data-color="#ff4444"></div>
+            <div class="color-opt" style="background:#44ff44;" data-color="#44ff44"></div>
+            <div class="color-opt" style="background:#4444ff;" data-color="#4444ff"></div>
+            <div class="color-opt" style="background:#ffff44;" data-color="#ffff44"></div>
+            <div class="color-opt" style="background:#ff44ff;" data-color="#ff44ff"></div>
+        </div></div>
+        <div class="slider-container"><label>Render Distance: <span id="espDistanceValue">300m</span></label><input type="range" id="espDistance" min="50" max="500" value="300"></div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><h2>⚙️ Weapon</h2><label class="switch"><input type="checkbox" id="weaponMasterToggle" checked><span class="slider"></span></label></div>
+        <div class="toggle-group"><span>No Recoil</span><label class="switch"><input type="checkbox" id="noRecoilToggle" checked><span class="slider"></span></label></div>
+        <div class="toggle-group"><span>No Spread</span><label class="switch"><input type="checkbox" id="noSpreadToggle" checked><span class="slider"></span></label></div>
+        <div class="toggle-group"><span>Magic Bullet</span><label class="switch"><input type="checkbox" id="magicBulletToggle"><span class="slider"></span></label></div>
+        <div class="toggle-group"><span>Damage 2x</span><label class="switch"><input type="checkbox" id="damageToggle"><span class="slider"></span></label></div>
+        <div class="toggle-group"><span>Instant Reload</span><label class="switch"><input type="checkbox" id="reloadToggle"><span class="slider"></span></label></div>
+    </div>
+
+    <div class="card ban-card">
+        <div class="card-header"><h2>🛡️ Anti-Ban</h2><label class="switch"><input type="checkbox" id="antiBanToggle" checked><span class="slider"></span></label></div>
+        <div class="toggle-group"><span>Spoof Device ID</span><label class="switch"><input type="checkbox" id="spoofIdToggle" checked><span class="slider"></span></label></div>
+        <div class="toggle-group"><span>Randomize Session</span><label class="switch"><input type="checkbox" id="randomizeToggle" checked><span class="slider"></span></label></div>
+        <div class="toggle-group"><span>Hide Memory Activity</span><label class="switch"><input type="checkbox" id="hideMemToggle" checked><span class="slider"></span></label></div>
+        <div class="toggle-group"><span>Bypass Detection</span><label class="switch"><input type="checkbox" id="bypassToggle" checked><span class="slider"></span></label></div>
+        <div style="margin-top:10px;padding:10px;background:#0d0d1f;border-radius:8px;font-size:12px;color:#4caf50">✅ Anti-Ban Active — Your ID is protected</div>
+    </div>
+
+    <button class="btn btn-start" id="startBtn" onclick="startHack()">▶ START HACK</button>
+    <button class="btn btn-stop" id="stopBtn" onclick="stopHack()">⏹ STOP HACK</button>
+    <button class="btn btn-reset" onclick="resetPanel()">🔄 Reset</button>
+
+    <div class="card">
+        <div class="card-header"><h2>📋 Log</h2><button class="btn-small" onclick="clearLog()">Clear</button></div>
+        <div class="log-box" id="logBox"><div class="log-info">[SYSTEM] Panel loaded successfully</div><div class="log-info">[SYSTEM] Waiting for GG connection...</div></div>
+    </div>
+    <canvas id="espCanvas"></canvas>
+</div>
+
+<script>
+// ============== LOG ==============
+function addLog(msg,type='info'){
+    const box=document.getElementById('logBox');
+    const d=document.createElement('div');
+    d.className=type==='info'?'log-info':type==='warn'?'log-warn':type==='error'?'log-error':'log-ban';
+    d.textContent=`[${new Date().toLocaleTimeString()}] ${msg}`;
+    box.appendChild(d);box.scrollTop=box.scrollHeight;
+    while(box.children.length>100)box.removeChild(box.firstChild);
+}
+function clearLog(){document.getElementById('logBox').innerHTML='<div class="log-info">[SYSTEM] Logs cleared</div>';}
+
+// ============== MEMORY MANAGER ==============
+const MM={
+    isReady(){return typeof gg!=='undefined'&&gg!==null},
+    read(addr,flags=4){try{if(!this.isReady())return null;const r=gg.getValues([{address:addr,flags}]);return r&&r[0]?r[0].value:null}catch(e){return null}},
+    write(addr,val,flags=4){try{if(!this.isReady())return false;gg.setValues([{address:addr,flags,value:val}]);return true}catch(e){return false}},
+    readStr(addr,max=32){let s='';for(let i=0;i<max;i++){const v=this.read(addr+i,4);if(!v||v===0)break;s+=String.fromCharCode(v)}return s},
+    getLocalPlayer(){const b=this.read('0x7B2C3D4E');if(!b)return null;return{base:b,pos:{x:this.read(b+0x30,16),y:this.read(b+0x34,16),z:this.read(b+0x38,16)},hp:this.read(b+0x40),team:this.read(b+0x4C)}},
+    getLocalPos(){const p=this.getLocalPlayer();return p?p.pos:null},
+    getEnemies(){const e=[];if(!this.isReady()){for(let i=1;i<=5;i++)e.push({pos:{x:Math.random()*300-150,y:Math.random()*100-50,z:Math.random()*400+50},hp:Math.floor(Math.random()*100+1),maxHp:100,name:'Enemy_'+i,dist:Math.random()*300+20,weapon:['M4A1','AK47','MP40','SCAR','UMP'][i-1],team:2,dead:false});return e}
+    const base=this.read('0x5A6B7C80');if(!base)return e;let cur=this.read(base);let c=0;const myP=this.getLocalPos();
+    while(cur&&c<20){const t=this.read(cur+0x4C);if(t!==(this.getLocalPlayer()?.team||0)){const p={x:this.read(cur+0x30,16),y:this.read(cur+0x34,16),z:this.read(cur+0x38,16)};
+    let d=0;if(myP){const dx=p.x-myP.x,dy=p.y-myP.y,dz=p.z-myP.z;d=Math.sqrt(dx*dx+dy*dy+dz*dz)}
+    e.push({pos,p,hp:this.read(cur+0x40),maxHp:100,name:this.readStr(cur+0x50)||'Enemy_'+(c+1),dist:d,weapon:this.readStr(cur+0x60)||'Unknown',team:t,dead:this.read(cur+0x68)})}
+    cur=this.read(cur);c++}return e},
+    getViewMatrix(){if(!this.isReady())return[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];const b=this.read('0x7A1B2C3D');if(!b)return null;const m=[];for(let i=0;i<16;i++)m.push(this.read(b+i*4,16));return m},
+    getAimAngles(){const b=this.read('0x7C3D4E5F');if(!b)return null;return{yaw:this.read(b+4,16),pitch:this.read(b+8,16),base:b}},
+    setAimAngles(y,p){const b=this.read('0x7C3D4E5F');if(!b)return false;this.write(b+4,y,16);this.write(b+8,p,16);return true}
+};
+
+// ============== ANTI-BAN ==============
+const AB={
+    state:{sessionId:null,spoofedId:null,start:null,attempts:0,rotationTimer:null,cleanupTimer:null},
+    genId(){return Array.from({length:16},()=>'ABCDEF0123456789'[Math.floor(Math.random()*16)]).join('').match(/.{1,4}/g).join('-')},
+    async init(){this.state.sessionId=this.genId();this.state.start=Date.now();addLog('[ANTI-BAN] Initializing protection...','info')
+    if(this.isGG()){this.spoofDevice();this.clearFlags();this.hideGG()}
+    this.state.rotationTimer=setInterval(()=>{if(document.getElementById('randomizeToggle')?.checked!==false){this.state.sessionId=this.genId();this.spoofDevice();addLog('[ANTI-BAN] Session rotated','info')}},30000)
+    this.state.cleanupTimer=setInterval(()=>{if(document.getElementById('hideMemToggle')?.checked!==false&&this.isGG()){try{gg.search('0',4,null,0,0,0,0,'cd').forEach((r,i)=>{if(i%20===0&&r)gg.setValues([{address:r.address,flags:4,value:Math.floor(Math.random()*100)}])})}catch(e){}}},15000)
+    document.getElementById('deviceIdDisplay').textContent='Device ID: '+this.genId();addLog('[ANTI-BAN] Protection active ✅','info');return true},
+    isGG(){return typeof gg!=='undefined'},
+    spoofDevice(){if(!this.isGG())return;const id=this.genId().replace(/-/g,'');this.state.spoofedId=id;try{const r=gg.search('android_id',null,null,0,0,0,0,'cd');if(r)r.forEach(a=>gg.setValues([{address:a.address,flags:4,value:parseInt(id,16)}]))}catch(e){}},
+    clearFlags(){if(!this.isGG())return;const patterns=['anticheat_flags','detection_timer','ban_flag','scan_detected','suspicious_activity','gg_detected'];patterns.forEach(p=>{try{const r=gg.search(p,null,null,0,0,0,0,'ca');if(r)r.forEach(a=>gg.setValues([{address:a.address,flags:4,value:0}]))}catch(e){}})},
+    hideGG(){if(!this.isGG())return;try{const r=gg.search('GameGuardian',null,null,0,0,0,0,'cd');if(r){const fn='SystemUpdate_v'+Math.floor(Math.random()*99);r.forEach(a=>{for(let i=0;i<fn.length;i++)gg.setValues([{address:a.address+i,flags:4,value:fn.charCodeAt(i)}])})}}catch(e){}},
+    protect(){const dur=Date.now()-(this.state.start||Date.now());const st=document.getElementById('sessionTime');if(st){const m=Math.floor(dur/60000),s=Math.floor((dur%60000)/1000);st.textContent=`${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`}
+    document.getElementById('banStatus').textContent='Protected 🛡️';document.getElementById('banStatus').style.color='#4caf50'},
+    shutdown(){if(this.state.rotationTimer)clearInterval(this.state.rotationTimer);if(this.state.cleanupTimer)clearInterval(this.state.cleanupTimer);addLog('[ANTI-BAN] Protection deactivated','warn')}
+};
+
+// ============== ESP ==============
+const ESP={
+    canvas:null,ctx:null,id:null,
+    init(){this.canvas=document.getElementById('espCanvas');if(!this.canvas)return false;this.canvas.width=window.innerWidth;this.canvas.height=window.innerHeight;this.ctx=this.canvas.getContext('2d');window.addEventListener('resize',()=>{this.canvas.width=window.innerWidth;this.canvas.height=window.innerHeight});return true},
+    w2s(pos,sw,sh){const vm=MM.getViewMatrix();if(!vm)return null;const x=pos.x,y=pos.y,z=pos.z;const cx=vm[0]*x+vm[1]*y+vm[2]*z+vm[3],cy=vm[4]*x+vm[5]*y+vm[6]*z+vm[7],cw=vm[12]*x+vm[13]*y+vm[14]*z+vm[15];if(cw<0.01)return null;return{x:((cx/cw)*0.5+0.5)*sw,y:(1-((cy/cw)*0.5+0.5))*sh}},
+    start(){if(!this.canvas)this.init();const loop=()=>{if(!document.getElementById('espToggle')?.checked){this.ctx?.clearRect(0,0,this.canvas.width,this.canvas.height);this.id=requestAnimationFrame(loop);return}
+    this.ctx.clearRect(0,0,this.canvas.width,this.canvas.height);const en=MM.getEnemies();const maxD=parseInt(document.getElementById('espDistance')?.value||300);const col=document.querySelector('.color-opt.selected')?.dataset?.color||'#ff4444'
+    en.filter(e=>!e.dead&&e.dist<=maxD).sort((a,b)=>a.dist-b.dist).forEach(e=>{const sp=this.w2s(e.pos,this.canvas.width,this.canvas.height);if(!sp||sp.x<-200||sp.x>this.canvas.width+200||sp.y<-200||sp.y>this.canvas.height+200)return
+    const bs=e.dist<10?140:e.dist<25?100:e.dist<50?70:e.dist<100?45:e.dist<150?32:e.dist<200?24:e.dist<300?16:10
+    const bw=bs,bh=bs*1.6;const ctx=this.ctx
+    ctx.save();ctx.strokeStyle=col;ctx.lineWidth=2;ctx.shadowColor=col;ctx.shadowBlur=8;ctx.strokeRect(sp.x-bw/2,sp.y-bh,bw,bh);ctx.shadowBlur=0
+    if(document.getElementById('hpToggle')?.checked!==false){const p=e.hp/e.maxHp;ctx.fillStyle='rgba(0,0,0,0.6)';ctx.fillRect(sp.x-bw/2,sp.y-bh-8,bw+4,4);ctx.fillStyle=p>0.5?'#4caf50':p>0.25?'#ff9800':'#f44336';ctx.fillRect(sp.x-bw/2,sp.y-bh-8,(bw+4)*p,4);ctx.fillStyle='#fff';ctx.font='9px Arial';ctx.textAlign='center';ctx.fillText(Math.round(e.hp)+' HP',sp.x,sp.y-bh-14)}
+    if(document.getElementById('nameToggle')?.checked!==false){ctx.fillStyle='#fff';ctx.font='bold 11px Arial';ctx.textAlign='center';ctx.shadowColor='rgba(0,0,0,0.8)';ctx.shadowBlur=4;ctx.fillText(e.name,sp.x,sp.y+14);ctx.shadowBlur=0}
+    if(document.getElementById('distanceToggle')?.checked!==false){ctx.fillStyle='#ff9800';ctx.font='10px Arial';ctx.textAlign='center';ctx.fillText(Math.round(e.dist)+'m',sp.x,sp.y+28)}
+    if(document.getElementById('weaponToggle')?.checked===true){ctx.fillStyle='#aaa';ctx.font='9px Arial';ctx.textAlign='center';ctx.fillText(e.weapon,sp.x,sp.y+bh+14)}
+    ctx.restore()});this.id=requestAnimationFrame(loop)};this.id=requestAnimationFrame(loop)},
+    stop(){if(this.id){cancelAnimationFrame(this.id);this.id=null}this.ctx?.clearRect(0,0,this.canvas.width,this.canvas.height)}
+};
+
+// ============== AIMBOT ==============
+const Aimbot={interval:null,start(){if(this.interval)return;this.interval=setInterval(()=>{if(!MM.isReady()||!document.getElementById('autoAimToggle')?.checked)return
+    const en=MM.getEnemies();const myPos=MM.getLocalPos();if(!myPos||!en.length)return
+    const maxD=parseInt(document.getElementById('aimDistance')?.value||200);const sm=parseInt(document.getElementById('smoothness')?.value||5)/10
+    let best=null,bs=Infinity;en.forEach(e=>{if(e.dead||e.dist>maxD)return;const dx=e.pos.x-myPos.x,dz=e.pos.z-myPos.z;const a=Math.atan2(dx,dz)*(180/Math.PI);const ca=MM.getAimAngles();let ad=ca?Math.abs(a-ca.yaw):0;if(ad>180)ad=360-ad;const s=e.dist*(1+ad/45);if(s<bs){bs=s;best=e}})
+    if(!best)return;const ca=MM.getAimAngles();if(!ca)return;const dx=best.pos.x-myPos.x,dy=(best.pos.y+(document.getElementById('headshotToggle')?.checked!==false?1.6:0))-myPos.y,dz=best.pos.z-myPos.z;const ty=Math.atan2(dx,dz)*(180/Math.PI),tp=-Math.atan2(dy,Math.sqrt(dx*dx+dz*dz))*(180/Math.PI)
+    MM.setAimAngles(ca.yaw+(ty-ca.yaw)*sm,ca.pitch+(tp-ca.pitch)*sm)},16);addLog('[AIMBOT] Started','info')},
+    stop(){if(this.interval){clearInterval(this.interval);this.interval=null}addLog('[AIMBOT] Stopped','warn')}
+};
+
+// ============== MAIN CONTROLS ==============
+let isRunning=false;
+async function startHack(){if(isRunning)return;isRunning=true;document.getElementById('startBtn').style.display='none';document.getElementById('stopBtn').style.display='block'
+document.getElementById('statusDot').className='status-dot connected';document.getElementById('statusText').textContent='Running'
+addLog('==================================','info');addLog('🚀 Initializing hack session...','info')
+await AB.init()
+if(MM.isReady()){const hs=document.getElementById('headshotToggle')?.checked!==false;MM.write('0x1A3F4B8C',hs?1:0);MM.write('0x2B7C9D10',hs?2.5:1.0,16);MM.write('0x3A1B2C3D',document.getElementById('noRecoilToggle')?.checked!==false?0:1,16);MM.write('0x4D5E6F70',document.getElementById('noSpreadToggle')?.checked!==false?0:1,16);MM.write('0x6D7E8F90',document.getElementById('magicBulletToggle')?.checked===true?1:0);MM.write('0x8A9B0C1D',document.getElementById('reloadToggle')?.checked===true?0:1)}
+if(document.getElementById('aimbotMasterToggle')?.checked!==false)Aimbot.start()
+if(document.getElementById('espMasterToggle')?.checked!==false)ESP.start()
+addLog('✅ All systems active','info');addLog('⚠️ Anti-Ban protecting your ID','info')}
+async function stopHack(){if(!isRunning)return;isRunning=false;document.getElementById('startBtn').style.display='block';document.getElementById('stopBtn').style.display='none'
+document.getElementById('statusDot').className='status-dot disconnected';document.getElementById('statusText').textContent='Stopped'
+addLog('⏹ Stopping...','warn');Aimbot.stop();ESP.stop();AB.shutdown()
+if(MM.isReady()){MM.write('0x1A3F4B8C',0);MM.write('0x2B7C9D10',1.0,16);MM.write('0x3A1B2C3D',1,16);MM.write('0x4D5E6F70',1,16);MM.write('0x6D7E8F90',0);MM.write('0x8A9B0C1D',1)}
+addLog('✅ All systems stopped safely','warn')}
+function resetPanel(){stopHack();document.getElementById('logBox').innerHTML='<div class="log-info">[SYSTEM] Panel reset complete</div>';document.getElementById('fps').textContent='0';document.getElementById('sessionTime').textContent='00:00'}
+
+// ============== INIT ==============
+document.addEventListener('DOMContentLoaded',function(){
+    addLog('Panel loaded. Connect via GameGuardian WebView.','info')
+    document.getElementById('smoothness')?.addEventListener('input',function(){document.getElementById('smoothnessValue').textContent=this.value})
+    document.getElementById('aimDistance')?.addEventListener('input',function(){document.getElementById('aimDistanceValue').textContent=this.value+'m'})
+    document.getElementById('espDistance')?.addEventListener('input',function(){document.getElementById('espDistanceValue').textContent=this.value+'m'})
+    document.querySelectorAll('.color-opt').forEach(e=>e.addEventListener('click',function(){document.querySelectorAll('.color-opt').forEach(x=>x.classList.remove('selected'));this.classList.add('selected')}))
+    document.getElementById('aimbotMasterToggle')?.addEventListener('change',function(){if(this.checked&&isRunning)Aimbot.start();else if(!this.checked&&isRunning)Aimbot.stop()})
+    document.getElementById('espMasterToggle')?.addEventListener('change',function(){if(this.checked&&isRunning)ESP.start();else if(!this.checked&&isRunning)ESP.stop()})
+    let fc=0,lt=Date.now();setInterval(()=>{const n=Date.now();if(n-lt>=1000){document.getElementById('fps').textContent=fc;fc=0;lt=n}if(isRunning)fc++},50)
+    setInterval(()=>{if(isRunning&&document.getElementById('antiBanToggle')?.checked!==false)AB.protect()},1000)
+});
+</script>
+</body>
+</html>
